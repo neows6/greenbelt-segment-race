@@ -10,7 +10,8 @@ const nice = d => new Date(d + 'T12:00').toLocaleDateString('en-US', { month: 'l
 const miles = m => (m / 1609.344).toFixed(2) + ' mi', feet = m => Math.round(m * 3.28084) + ' ft';
 const say = (id, text, bad) => { $(id).textContent = text; $(id).classList.toggle('bad', !!bad); };
 
-let db = null, me = null, lead = false, marks = null, sample = false, chosen = null, cutRide = null, busy = false;
+const LOCAL = !!window.STATIC_PREVIEW; // the no-login preview keeps everything in this browser
+let db = null, me = null, lead = false, marks = null, sample = LOCAL, chosen = null, cutRide = null, busy = false;
 const data = { events: {}, segments: {}, riders: {}, results: {}, library: {} };
 const mapLink = id => /^\d+$/.test(id ?? '') ? `<a href="https://www.strava.com/segments/${id}" target="_blank" rel="noopener">Strava map</a>` : '';
 
@@ -40,6 +41,13 @@ function sampleRows(eid) {
   return { riders, results };
 }
 
+// Real riders, plus the made-up ones while the preview is on
+function source(eid) {
+  if (!sample) return data;
+  const s = sampleRows(eid);
+  return LOCAL ? { riders: { ...s.riders, ...data.riders }, results: { ...s.results, ...data.results } } : s;
+}
+
 function ranking(eid, course, cat, age, source = data) {
   const e = data.events[eid], list = inRace(e), out = [];
   for (const [uid, r] of Object.entries(source.riders)) {
@@ -66,6 +74,7 @@ function draw() {
     $('ename').textContent = e.name;
     const t = today(), left = Math.round((Date.parse(e.end) - Date.parse(t)) / 864e5);
     $('edates').textContent = `${nice(e.start)} to ${nice(e.end)}. ` + (e.closed ? 'Final results are in.' : t < e.start ? 'Not started yet.' : t > e.end ? 'Riding is over. Results stay provisional until the leads close the race.' : left ? `${left} day${left > 1 ? 's' : ''} left to ride.` : 'Last day to ride.');
+    if (LOCAL) $('edates').textContent = e.closed ? 'Preview. This is how final results and awards will look.' : 'Preview. Try anything you like: what you add stays in this browser, and no one else sees it.';
   } else if (db) $('edates').textContent = lead ? 'No race yet. Set one up in the leads desk below.' : 'No race is scheduled yet.';
   fill('fevent', events().map(([id, x]) => [id, x.name]), eid);
   const c = $('fcourse').value;
@@ -75,14 +84,14 @@ function draw() {
     list.map(([id, s]) => `<button class="trunk" data-c="${esc(id)}" aria-pressed="${id === course}"><span class="blaze" style="background:${color(id)}">${esc(s.short || s.name)}<span>${s.metres ? miles(s.metres) : 'Line not set'}</span></span></button>`).join('');
   $('btitle').textContent = course ? data.segments[course].name + ' results' : 'Overall results';
 
-  const src = sample && eid ? sampleRows(eid) : data, rows = eid ? ranking(eid, course, $('fcat').value, $('fage').value, src) : [];
-  $('table').innerHTML = (sample ? '<p class="soft" style="margin-top:16px">These are made-up sample riders. <button class="btn alt" data-sample>Hide them</button></p>' : '') + (rows.length
+  const src = eid ? source(eid) : data, rows = eid ? ranking(eid, course, $('fcat').value, $('fage').value, src) : [];
+  $('table').innerHTML = (sample ? LOCAL ? '<p class="soft" style="margin-top:16px">The sample riders are made up. Times you add show up beside them, in this browser only.</p>' : '<p class="soft" style="margin-top:16px">These are made-up sample riders. <button class="btn alt" data-sample>Hide them</button></p>' : '') + (rows.length
     ? `<table><thead><tr><th>Place</th><th>Rider</th><th>${course ? 'Time' : 'Total'}</th></tr></thead><tbody>${rows.map(x => `<tr><td><span class="pl p${x.place}">${x.place}</span></td><td>${esc(x.r.name)}<small>${esc(x.r.cat)}, ${esc(x.r.age)}${course ? '' : `, ${x.n} of ${list.length} courses`}</small></td><td>${clock(x.sec)}</td></tr>`).join('')}</tbody></table>`
     : db && !sample ? `<div class="empty"><h3>No times here yet</h3><p>${list.some(([, s]) => s.line) ? 'Register, ride and upload the first one.' : 'The leads still need to set the course lines before rides can be timed.'}</p>${eid ? '<button class="btn alt" data-sample>Preview with sample riders</button>' : ''}</div>` : '');
 
   $('awards').hidden = !e?.closed;
   if (e?.closed) $('awardlist').innerHTML = [['Overall', ''], ['Women', 'Women'], ['Men', 'Men'], ['Open', 'Open']].map(([t, k]) => {
-    const w = ranking(eid, '', k, '').filter(x => x.place <= (e.top || 3));
+    const w = ranking(eid, '', k, '', source(eid)).filter(x => x.place <= (e.top || 3));
     return w.length ? `<div class="card"><h3>${t}</h3><ol>${w.map(x => `<li><span class="pl p${x.place}">${x.place}</span><span>${esc(x.r.name)}<br><span class="soft small">${clock(x.sec)}, ${x.n} course${x.n > 1 ? 's' : ''}</span></span></li>`).join('')}</ol></div>` : '';
   }).join('') || '<p>No one finished a course in this race.</p>';
 
@@ -99,9 +108,7 @@ function drawMine() {
   $('regtitle').textContent = r ? 'Registered' : 'Register'; $('regbtn').textContent = r ? 'Save changes' : 'Register';
   const key = id + (r ? 1 : 0);
   if (shownFor !== key) { shownFor = key; if (r) { $('rname').value = r.name; $('rcat').value = r.cat; $('rage').value = r.age; $('rok').checked = true; } else if (id !== me) { $('regform').querySelectorAll('input').forEach(x => { x.value = ''; x.checked = false; }); $('rcat').value = $('rage').value = ''; } }
-  $('file').disabled = !r || busy;
-  if (!$('upmsg').textContent && (db || sample) && !r) say('upmsg', document.body.classList.contains('demo') ? 'Uploads are off in this preview.' : 'Register first, then add a ride.');
-  else if (r && $('upmsg').textContent.startsWith('Register first')) say('upmsg', '');
+  $('file').disabled = busy;
 }
 
 let deskFor;
@@ -163,22 +170,32 @@ $('file').onchange = async () => {
   $('found').innerHTML = ''; if (!f) return;
   if (!e) return say('upmsg', 'There is no race to add this to yet.', true);
   if (e.closed) return say('upmsg', 'This race is closed. Pick another one above.', true);
-  const list = inRace(e).filter(([, s]) => s.line);
-  if (!list.length) return say('upmsg', 'The course lines are not set yet, so rides cannot be timed.', true);
   say('upmsg', 'Reading the ride…');
   try {
-    const ride = await readRide(f), day = nyDay(ride[0][2]);
+    const ride = await readRide(f), day = nyDay(ride[0][2]), about = `Read a ${miles(lineLength(ride))} ride from ${nice(day)}`;
+    // A lead's own ride can carry start and finish points picked out for courses with no line yet
+    const setup = lead ? marksIn(ride) : [];
+    if (setup.length) {
+      for (const m of setup) await putCourse(m.id, cutCourse(ride, m.from, m.to));
+      const fresh = await Promise.all(setup.map(m => db.doc('segments/' + m.id).get()));
+      fresh.forEach(x => { data.segments = { ...data.segments, [x.id]: x.data() }; });
+    }
+    const also = setup.length ? ` This ride also set the course line${setup.length > 1 ? 's' : ''} for ${setup.map(m => data.segments[m.id].name).join(', ')}.` : '';
+    const list = inRace(e).filter(([, s]) => s.line), unset = inRace(e).length - list.length;
+    if (!list.length) return say('upmsg', `${about}. The file works, but the courses have no start and finish lines yet, so it can't be timed.`, true);
+    if (day < e.start || day > e.end) return say('upmsg', `${about}. That's outside this race's dates.${also}`, true);
     const hits = list.map(([k, s]) => ({ k, s, laps: findPasses(ride, JSON.parse(s.line)).filter(p => nyDay(p.start) >= e.start && nyDay(p.start) <= e.end) })).filter(h => h.laps.length);
-    if (day < e.start || day > e.end) return say('upmsg', `That ride is from ${nice(day)}, outside this race's dates.`, true);
-    if (!hits.length) return say('upmsg', 'No full pass of a race course found in that ride.', true);
-    const ref = db.doc('results/' + id), snap = await ref.get(), old = snap.exists ? snap.data().events?.[eid] || {} : {}, put = {};
+    if (!hits.length) return say('upmsg', `${about}. It has no full pass of a race course${unset ? `, but ${unset} of the courses can't be checked until their lines are set` : ''}.`, true);
+    const member = !!data.riders[id], ref = member && db ? db.doc('results/' + id) : null, snap = ref && await ref.get();
+    const old = snap?.exists ? snap.data().events?.[eid] || {} : {}, put = {};
     $('found').innerHTML = hits.map(({ k, s, laps }) => {
       const b = laps.reduce((a, p) => p.seconds < a.seconds ? p : a), was = (old[k]?.v || 0) === (s.v || 0) ? old[k]?.sec : null, better = was == null || b.seconds < was;
       if (better) put[k] = { sec: b.seconds, at: Math.round(b.start), v: s.v || 0 };
-      return `<div><span class="sw" style="background:${color(k)}"></span><b>${esc(s.name)}</b><span>${clock(b.seconds)}${laps.length > 1 ? `, best of ${laps.length}` : ''}</span><span class="soft">${was == null ? 'First time saved' : better ? `Faster by ${was - b.seconds} s` : `Your best is still ${clock(was)}`}</span></div>`;
+      return `<div><span class="sw" style="background:${color(k)}"></span><b>${esc(s.name)}</b><span>${clock(b.seconds)}${laps.length > 1 ? `, best of ${laps.length}` : ''}</span><span class="soft">${!member ? 'Not saved' : was == null ? 'First time saved' : better ? `Faster by ${was - b.seconds} s` : `Your best is still ${clock(was)}`}</span></div>`;
     }).join('');
-    if (!Object.keys(put).length) return say('upmsg', 'Ride timed. No new best times.');
-    await save('upmsg', () => snap.exists ? ref.update({ events: { [eid]: put } }) : ref.set({ events: { [eid]: put } }), 'Ride timed and saved.');
+    if (!member) return say('upmsg', `${about}. To put these times on the leaderboard, register, then choose the file again.${also}`);
+    if (!Object.keys(put).length) return say('upmsg', `${about}. No new best times.${also}`);
+    await save('upmsg', () => snap.exists ? ref.update({ events: { [eid]: put } }) : ref.set({ events: { [eid]: put } }), `${about}. Your times are on the leaderboard.${also}`);
   } catch (x) { console.error(x); say('upmsg', x.code ? fail(x) : x.message, true); }
   finally { $('file').value = ''; }
 };
@@ -199,7 +216,7 @@ $('eform').onsubmit = ev => {
 $('close').onclick = () => { const id = $('eid').value, c = !data.events[id].closed; save('emsg', () => db.doc('events/' + id).update({ closed: c }), c ? 'Race closed. Awards are showing at the top.' : 'Race reopened.').then(() => { chosen = id; draw(); }); };
 $('copy').onclick = async () => {
   const id = $('eid').value, e = data.events[id], out = [`${e.name}: ${e.closed ? 'final' : 'provisional'} results`, `${nice(e.start)} to ${nice(e.end)}`];
-  for (const [t, k] of [['Overall', ''], ['Women', 'Women'], ['Men', 'Men'], ['Open', 'Open']]) { const w = ranking(id, '', k, '').filter(x => x.place <= (e.top || 3)); if (w.length) out.push('', t, ...w.map(x => `${x.place}. ${x.r.name}, ${clock(x.sec)} (${x.n} of ${inRace(e).length} courses)`)); }
+  for (const [t, k] of [['Overall', ''], ['Women', 'Women'], ['Men', 'Men'], ['Open', 'Open']]) { const w = ranking(id, '', k, '', source(id)).filter(x => x.place <= (e.top || 3)); if (w.length) out.push('', t, ...w.map(x => `${x.place}. ${x.r.name}, ${clock(x.sec)} (${x.n} of ${inRace(e).length} courses)`)); }
   try { await navigator.clipboard.writeText(out.join('\n')); say('emsg', 'Results copied. Paste them into an email or group chat.'); } catch { say('emsg', 'Copying was blocked by the browser.', true); }
 };
 $('lq').oninput = drawLibrary;
@@ -240,6 +257,7 @@ function drawCut() {
 }
 $('ca').oninput = $('cb').oninput = drawCut;
 $('cseg').onchange = drawDesk;
+const marksIn = ride => (marks?.list || []).filter(m => data.segments[m.id] && !data.segments[m.id].line && m.from >= ride[0][2] - 60 && m.to <= ride.at(-1)[2] + 60);
 let hints = [];
 $('cfile').onchange = async () => {
   const f = $('cfile').files[0]; if (!f) return;
@@ -248,7 +266,7 @@ $('cfile').onchange = async () => {
     cutRide = await readRide(f);
     const n = cutRide.length - 1; $('ca').max = $('cb').max = n; $('ca').value = 0; $('cb').value = n;
     $('cutter').hidden = false; drawCut();
-    hints = (marks?.list || []).filter(m => data.segments[m.id] && !data.segments[m.id].line && m.from >= cutRide[0][2] - 60 && m.to <= cutRide[n][2] + 60);
+    hints = marksIn(cutRide);
     $('suggest').hidden = !hints.length;
     $('sugtext').textContent = `This ride already has start and finish points picked out for ${hints.map(m => data.segments[m.id].name).join(', ')}.`;
     say('cmsg', '');
@@ -271,13 +289,13 @@ function demo() {
   data.segments = { c1: { name: 'Carousel Sprint', order: 1, strava: '39645987', metres: 1244 }, c2: { name: 'Heyerdown', order: 2, strava: '42289810', metres: 1153 }, c3: { name: 'Golf Pwt Dont Take My Trail Away', short: 'Golf Pwt', order: 3, strava: '36897543', metres: 1395 }, c4: { name: "Mike C's Little Secret", order: 4, strava: '37236893', metres: 1436 } };
   data.events = { demo: { name: 'Greenbelt segment race', start: ym + '-01', end: `${ym}-${last}`, courses: ['c1', 'c2', 'c3', 'c4'] } };
   sample = true; document.body.classList.add('demo'); draw();
-  $('edates').textContent = window.STATIC_PREVIEW ? 'Preview with made-up riders. Nothing you enter here is saved.' : 'Preview with made-up riders. To see the live race, accept your invitation and sign in to Claude.';
+  $('edates').textContent = 'Preview with made-up riders. To see the live race, accept your invitation and sign in to Claude.';
 }
 
 async function start() {
   const use = n => window.claude?.use ? window.claude.use(n).catch(() => null) : null;
   const late = setTimeout(() => { if (!document.body.classList.contains('demo')) $('edates').textContent = 'The race data can’t be reached right now. This page will update when it can.'; }, 12000);
-  const early = setTimeout(demo, 6000);
+  const early = LOCAL ? 0 : setTimeout(demo, 6000);
   const [d, user] = await Promise.all([use('db'), use('user')]);
   clearTimeout(early);
   if (!d) { clearTimeout(late); demo(); return; }
