@@ -1,0 +1,80 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SIMBA Garmin developer application</title><style>body{margin:0;background:#10241b;color:#f5f2e4;font:17px/1.6 Overpass,"Segoe UI",sans-serif}main{max-width:760px;margin:auto;padding:32px 18px 64px}a{color:#ffd43a}h1{font-size:36px;line-height:1.1}h2{margin-top:36px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #355645;padding:9px;text-align:left;vertical-align:top}li{margin-bottom:6px}.d{background:#ffd43a;color:#1a1a0c;padding:8px 14px;font-weight:700;overflow-wrap:anywhere}td{overflow-wrap:anywhere}</style></head><body><main><p><a href="index.html">Back to the race site</a></p><p class="d">Working draft. Not final or in effect.</p><h1>SIMBA Garmin developer application</h1>
+<p>SIMBA should apply for Garmin’s Business Starter tier, once it can apply as an organization and the race site and privacy policy are live on mtbsi.org.</p>
+<h2>Before you submit</h2>
+<p>Garmin’s form could not be opened while this was written, so the fields below come from people who have read or used it. Check them against <a href="https://www.garmin.com/en-US/forms/StarterGarminConnectDeveloperAccess/">the live form</a>.</p>
+<ul>
+<li>☐ Confirm SIMBA’s legal name and whether it is incorporated. The form reportedly asks for a <a href="https://github.com/sebastianpantin/gainscape/issues/221">legal company name</a>, and one guide says a <a href="https://github.com/jhoareaumarion/chalker/issues/945">registered legal entity</a> is needed.</li>
+<li>☐ Choose a contact with legal authority to represent SIMBA.</li>
+<li>☐ Set up an email address at mtbsi.org. Free mail addresses are <a href="https://github.com/jhoareaumarion/chalker/issues/945">reportedly not accepted</a>.</li>
+<li>☐ Put the race site on mtbsi.org, with a server that can receive rides from Garmin.</li>
+<li>☐ Finish the privacy policy and post it at a public address.</li>
+<li>☐ Post terms of service. One applicant’s reading is that they <a href="https://github.com/sebastianpantin/gainscape/issues/221">must protect Garmin</a>.</li>
+</ul>
+<h2>Application answers</h2>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Legal name</td>
+<td>____________ (Staten Island Mountain Bike Association, if that is the registered name)</td>
+</tr>
+<tr>
+<td>Website</td>
+<td>https://mtbsi.org</td>
+</tr>
+<tr>
+<td>Privacy policy address</td>
+<td>____________</td>
+</tr>
+<tr>
+<td>Authorized contact</td>
+<td>____________ (name, title, mtbsi.org email, phone)</td>
+</tr>
+<tr>
+<td>Tier</td>
+<td>Business Starter</td>
+</tr>
+<tr>
+<td>API requested</td>
+<td>Activity API only</td>
+</tr>
+<tr>
+<td>Expected users, next 12 months</td>
+<td>0 to 100</td>
+</tr>
+<tr>
+<td>Business model</td>
+<td>Volunteer community group. The race is free to enter, with no advertising and no sale of data.</td>
+</tr>
+<tr>
+<td>Services that process Garmin data</td>
+<td>____________ (the web host and database provider, once chosen). No analytics, machine learning or AI services.</td>
+</tr>
+</tbody>
+</table>
+<h3>Description of the app</h3>
+<p>The Staten Island Mountain Bike Association (SIMBA) is a volunteer group that builds and cares for mountain bike trails in the Staten Island Greenbelt. Our race site runs a friendly weekly or monthly challenge on a small set of trail courses. Riders go out whenever they like during the event, and their best time on each course counts.</p>
+<p>Today riders export a ride file from Garmin Connect and upload it by hand. With the Activity API, a rider could connect Garmin once and have new rides timed automatically.</p>
+<h3>How Garmin data would be used</h3>
+<ul>
+<li>We receive a new activity only after the rider connects their Garmin account and agrees.</li>
+<li>We use the activity’s GPS track and timestamps to find passes of the race courses and time them.</li>
+<li>We save the rider’s best course times and the date of each. We delete the activity file within 24 hours of receiving it.</li>
+<li>With the rider’s consent, the leaderboard shows their name, category, age group and course times to other people. It never shows their GPS track, heart rate or other health data.</li>
+<li>Riders can disconnect at any time, and can ask us to delete their data.</li>
+<li>We show Garmin attribution wherever times come from Garmin data.</li>
+</ul>
+<h2>Questions for Garmin</h2>
+<p>Send these with the application, or ask before accepting the agreement.</p>
+<ol>
+<li>May a volunteer community group use the Starter tier?</li>
+<li>With each rider’s consent, may we show course times worked out from their Garmin activities on a leaderboard other people can see?</li>
+<li>May we keep those times as race results after a rider disconnects, unless they ask us to delete them?</li>
+<li>If we later charge about $5 to enter and pay it out as prizes, does that need your written permission? Garmin’s agreement reportedly <a href="https://sahha.ai/blog/garmin-connect-api-reopened-fees/">bars deriving income from the API</a> without it.</li>
+<li>How many connected riders does Starter allow? Garmin’s <a href="https://developer.garmin.com/gc-developer-program/overview/">program page</a> says only that it is limited.</li>
+</ol></main></body></html>

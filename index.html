@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex">
+<title>Greenbelt segment race</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800;900&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#10241b;--deep:#0b1a13;--panel:#1a3527;--line:#355645;--ink:#f5f2e4;--soft:#b9cbbd;--hot:#ffd43a;--bad:#ff9c8c}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Overpass,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,52px) max(5vw,16px)}.band>*{max-width:1160px;margin-inline:auto}
+.deep{background:var(--deep)}
+h1{font-weight:900;font-size:clamp(32px,6vw,52px);line-height:1.05;margin:0 0 8px;text-wrap:balance}
+h2{font-weight:800;font-size:27px;line-height:1.1;margin:0 auto 14px}h3{font-size:18px;margin:0 0 8px;font-weight:800}
+p{margin:0 0 12px;max-width:68ch}.soft{color:var(--soft)}.small{font-size:14px}
+header.band{padding-bottom:0;background:linear-gradient(#1e4231,#10241b 80%);overflow:hidden}
+.top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-weight:600;margin-bottom:22px!important}
+.top nav{display:flex;gap:18px;flex-wrap:wrap}a{color:var(--hot)}
+.wood{display:flex;gap:clamp(8px,3vw,44px);height:clamp(230px,34vw,330px);margin-top:22px!important;position:relative;justify-content:center;border-bottom:14px solid #2a1f17}
+.wood svg{position:absolute;inset:0;width:100%;height:100%}
+.trunk{position:relative;flex:1 1 0;max-width:190px;border:0;padding:0;font:inherit;cursor:pointer;color:#14201a;background:repeating-linear-gradient(91deg,#0000 0 11px,#0003 11px 13px,#0000 13px 23px,#fff1 23px 24px),linear-gradient(90deg,#8a6a4e,#6a4e39 45%,#3d2b20)}
+.trunk::after{content:"";position:absolute;bottom:-1px;left:-9px;right:-9px;height:24px;background:#4d3829;clip-path:polygon(9px 0,calc(100% - 9px) 0,100% 100%,0 100%)}
+.blaze{position:absolute;top:16%;left:9%;right:9%;height:56%;display:flex;flex-direction:column;justify-content:space-between;padding:9px 7px;text-align:left;border-radius:3px 5px 4px 6px;font-weight:800;line-height:1.12;font-size:clamp(13px,1.9vw,19px);hyphens:auto;overflow:hidden}
+.blaze span{font-size:13px;font-weight:600}
+.trunk[aria-pressed=true] .blaze{outline:4px solid var(--ink);outline-offset:3px}
+button,.btn,select,input{font:inherit;min-height:44px;border-radius:5px}
+.btn{border:0;background:var(--hot);color:#1a1a0c;font-weight:800;padding:9px 18px;cursor:pointer}
+.btn.alt{background:none;color:var(--ink);border:2px solid var(--line)}.btn:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+input,select{background:var(--deep);color:var(--ink);border:2px solid var(--line);padding:8px 11px;width:100%}
+input[type=checkbox]{width:22px;min-height:22px;accent-color:var(--hot);flex:none}input[type=range]{padding:0;border:0;accent-color:var(--hot)}
+label{display:block;font-weight:600;font-size:15px}label.tick{display:flex;gap:10px;align-items:center;min-height:44px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:end}.row>label{flex:1 1 150px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:22px}
+.card{background:var(--panel);padding:20px;border-radius:7px}.card form,.card>div{display:grid;gap:12px;align-content:start}
+table{width:100%;border-collapse:collapse;margin-top:16px}th{text-align:left;color:var(--soft);font-size:14px;font-weight:600}
+td,th{padding:11px 8px;border-bottom:1px solid var(--line)}td:first-child,th:first-child{width:48px}td:last-child,th:last-child{text-align:right;font-variant-numeric:tabular-nums}
+td{font-size:17px}td:last-child{font-weight:800;font-size:20px}td small{display:block;color:var(--soft);font-size:13px}
+.pl{display:inline-grid;place-items:center;width:30px;height:36px;font-weight:800}
+.p1{background:#ffd43a;color:#1a1a0c}.p2{background:#dfe6e2;color:#1a1a0c}.p3{background:#d8935a;color:#1a1a0c}
+.empty{padding:26px 20px;background:var(--panel);border-radius:7px;margin-top:16px!important}
+.awards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:18px}.awards ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}.awards li{display:flex;gap:10px;align-items:center}
+.msg{min-height:24px;font-weight:600;margin:0}.bad{color:var(--bad)}
+.list>div{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid var(--line)}.list b{flex:1 1 170px}
+.sw{width:15px;height:26px;border-radius:2px;flex:none}
+.course{display:grid;gap:6px}.course svg{width:100%;height:86px;display:block}
+#cutmap{width:100%;height:240px;background:var(--deep);border-radius:5px}
+ul{margin:0;padding-left:20px;max-width:68ch}li{margin-bottom:6px}.awards li{margin:0}
+[hidden]{display:none!important}.demo [data-sample]{display:none}
+@media(prefers-reduced-motion:no-preference){.trunk{transition:translate .15s}.trunk:hover{translate:0 -4px}}
+</style></head><body>
+<header class="band">
+ <div class="top"><span>Staten Island Mountain Bike Association</span><nav><a href="#board">Results</a><a href="#ride">Add a ride</a><a href="#courses">Courses</a><a href="#desk" id="desklink" hidden>Leads desk</a></nav></div>
+ <div><h1 id="ename">Greenbelt segment race</h1><p id="edates" class="soft" role="status">Loading the race…</p></div>
+ <div class="wood" id="wood"></div>
+</header>
+
+<section class="band" id="awards" hidden><h2>Awards</h2><div class="awards" id="awardlist"></div></section>
+
+<main>
+<section class="band" id="board">
+ <h2 id="btitle">Overall results</h2>
+ <div class="row"><label>Race<select id="fevent"></select></label><label>Course<select id="fcourse"></select></label><label>Category<select id="fcat"><option value="">Everyone</option><option>Women</option><option>Men</option><option>Open</option></select></label><label>Age group<select id="fage"><option value="">All ages</option></select></label></div>
+ <div id="table"></div>
+</section>
+
+<section class="band deep" id="ride"><h2>Add a ride</h2>
+ <div class="two">
+  <div class="card"><h3 id="regtitle">Register</h3><form id="regform">
+   <label id="whobox" hidden>Rider<select id="who"></select></label>
+   <label>Name on the leaderboard<input id="rname" maxlength="40" required autocomplete="name"></label>
+   <div class="row"><label>Category<select id="rcat" required><option value="">Choose</option><option>Women</option><option>Men</option><option>Open</option></select></label><label>Age group<select id="rage" required><option value="">Choose</option></select></label></div>
+   <label class="tick"><input type="checkbox" id="rok" required><span>I'm 18 or older, and my name, category, age group and times can be shown to everyone who can open this page.</span></label>
+   <button class="btn" id="regbtn">Register</button><p class="msg" id="regmsg" role="status"></p></form></div>
+  <div class="card"><h3>Upload the ride file</h3><div>
+   <p class="soft">Garmin, Strava and Wahoo all work. You don't need a Strava account.</p>
+   <ul class="soft"><li><b>Garmin Connect on the web:</b> open the activity, press the gear icon, then Export File. Upload the zip as it is.</li><li><b>Strava on the web:</b> open the ride, then the menu, then Export Original.</li><li><b>Anything else:</b> a GPX, TCX or FIT file.</li></ul>
+   <label>Ride file<input type="file" id="file" accept=".gpx,.tcx,.fit,.gz,.zip"></label>
+   <p class="msg" id="upmsg" role="status"></p><div id="found" class="list"></div>
+   <p class="small soft">The file is read on your device and is never uploaded or stored. Only your best course times are saved.</p></div></div>
+ </div></section>
+
+<section class="band" id="courses"><h2>Courses</h2><div class="two" id="clist"></div></section>
+
+<section class="band deep" id="desk" hidden><h2>Leads desk</h2><div class="two">
+ <div class="card"><h3>Race setup</h3><form id="eform">
+  <label>Race<select id="eid"></select></label><label>Name<input id="en" maxlength="60" required></label>
+  <div class="row"><label>First day<input type="date" id="es" required></label><label>Last day<input type="date" id="ee" required></label></div>
+  <div class="row"><button type="button" class="btn alt" id="wk">One week</button><button type="button" class="btn alt" id="mo">One month</button></div>
+  <label>Awards go to<select id="etop"><option value="3">Top 3</option><option value="5">Top 5</option><option value="10">Top 10</option></select></label>
+  <div><b>Courses in this race</b><div id="esegs"></div></div>
+  <button class="btn">Save race</button>
+  <div class="row"><button type="button" class="btn alt" id="close">Close race and show awards</button><button type="button" class="btn alt" id="copy">Copy results</button></div>
+  <p class="msg" id="emsg" role="status"></p></form></div>
+ <div class="card"><h3>Set a course line</h3><div>
+  <p class="soft">Choose a ride that covers the course, then slide to its start and finish.</p>
+  <label>Ride file<input type="file" id="cfile" accept=".gpx,.tcx,.fit,.gz,.zip"></label>
+  <div id="suggest" hidden><p id="sugtext"></p><button class="btn" id="sugbtn">Set these courses</button></div>
+  <div id="cutter" hidden style="display:grid;gap:12px"><svg id="cutmap" role="img" aria-label="Ride track with the chosen course highlighted"></svg>
+   <label>Start<input type="range" id="ca" min="0" value="0"></label><label>Finish<input type="range" id="cb" min="0"></label><p id="cinfo" class="soft"></p>
+   <label>Save as<select id="cseg"></select></label><label id="cnamebox">Course name<input id="cname" maxlength="50"></label><button class="btn" id="csave">Save course</button></div>
+  <p class="msg" id="cmsg" role="status"></p></div></div>
+ <div class="card"><h3>Segment library</h3><div>
+  <p class="soft">Open a segment's map on Strava, then add the ones you want as courses. To find more, <a href="https://www.strava.com/segments/explore" target="_blank" rel="noopener">explore segments on Strava</a>.</p>
+  <label>Search<input id="lq" type="search"></label><div class="list" id="llist" style="max-height:420px;overflow-y:auto"></div>
+  <form id="lform"><b>Add another segment</b><label>Name<input id="lname" maxlength="60" required></label><label>Strava segment link<input id="lurl" placeholder="strava.com/segments/12345" required></label><button class="btn alt">Add to library</button></form>
+  <p class="msg" id="lmsg" role="status"></p></div></div>
+ <div class="card"><h3>Registered riders</h3><div class="list" id="rlist"></div></div>
+</div></section>
+
+<section class="band"><h2>How it works</h2><ul><li>Ride the courses as often as you like between the first and last day. Your fastest time on each one counts.</li><li>The overall board ranks riders by courses finished, then by total time.</li><li>The clock keeps running when you stop. If you meet people on the trail, slow down, yield, and go for a time on another lap.</li><li>GPS under trees can drift, so times may be off by a few seconds.</li></ul></section>
+<section class="band deep"><h2>Drafts for the leads</h2><p>Working drafts, not final or in effect.</p><p><a href="garmin-application.html">Garmin application</a>: so rides could arrive automatically later.</p><p><a href="privacy-policy.html">Privacy policy</a>: Garmin asks for one, and riders should know how their data is used.</p></section>
+</main>
+<script>window.STATIC_PREVIEW = true;</script>
+<script src="timing.js"></script>
+<script src="app.js"></script>
+</body></html>
