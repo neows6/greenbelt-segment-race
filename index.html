@@ -45,12 +45,12 @@ td{font-size:17px}td:last-child{font-weight:800;font-size:20px}td small{display:
 .sw{width:15px;height:26px;border-radius:2px;flex:none}
 .course{display:grid;gap:6px}.course svg{width:100%;height:86px;display:block}
 #cutmap{width:100%;height:240px;background:var(--deep);border-radius:5px}
-ul{margin:0;padding-left:20px;max-width:68ch}li{margin-bottom:6px}.awards li{margin:0}
+ul,.card>ol{margin:0 0 12px;padding-left:22px;max-width:68ch}li{margin-bottom:6px}.awards li{margin:0}
 [hidden]{display:none!important}.demo [data-sample]{display:none}
 @media(prefers-reduced-motion:no-preference){.trunk{transition:translate .15s}.trunk:hover{translate:0 -4px}}
 </style></head><body>
 <header class="band">
- <div class="top"><span>Staten Island Mountain Bike Association</span><nav><a href="#board">Results</a><a href="#ride">Add a ride</a><a href="#courses">Courses</a><a href="#desk" id="desklink" hidden>Leads desk</a></nav></div>
+ <div class="top"><span>Staten Island Mountain Bike Association</span><nav><a href="#board">Results</a><a href="#ride">Add a ride</a><a href="#getfile">Get your file</a><a href="#courses">Courses</a><a href="#desk" id="desklink" hidden>Leads desk</a></nav></div>
  <div><h1 id="ename">Greenbelt segment race</h1><p id="edates" class="soft" role="status">Loading the race…</p></div>
  <div class="wood" id="wood"></div>
 </header>
@@ -74,15 +74,34 @@ ul{margin:0;padding-left:20px;max-width:68ch}li{margin-bottom:6px}.awards li{mar
    <button class="btn" id="regbtn">Register</button><p class="msg" id="regmsg" role="status"></p></form></div>
   <div class="card"><h3>Upload the ride file</h3><div>
    <p class="soft">Garmin, Strava and Wahoo all work. You don't need a Strava account.</p>
-   <ul class="soft"><li><b>Garmin Connect on the web:</b> open the activity, press the gear icon, then Export File. Upload the zip as it is.</li><li><b>Strava on the web:</b> open the ride, then the menu, then Export Original.</li><li><b>Anything else:</b> a GPX, TCX or FIT file.</li></ul>
-   <label>Ride file<input type="file" id="file" accept=".gpx,.tcx,.fit,.gz,.zip"></label>
+   <p><a href="#getfile">How to get your ride file from Strava or Garmin</a></p>
+   <label>Ride file<input type="file" id="file"></label>
    <p class="msg" id="upmsg" role="status"></p><div id="found" class="list"></div>
    <p class="small soft">The file is read on your device and is never uploaded or stored. Only your best course times are saved.</p></div></div>
  </div></section>
 
-<section class="band" id="courses"><h2>Courses</h2><div class="two" id="clist"></div></section>
+<section class="band" id="getfile"><h2>How to get your ride file</h2>
+ <p>You don't need to copy or download your segment times. Upload the file for the whole ride, and the site finds the race courses in it and times them for you.</p>
+ <div class="two">
+  <div class="card"><h3>From Strava</h3><ol>
+   <li>On a computer, go to <a href="https://www.strava.com/athlete/training" target="_blank" rel="noopener">strava.com</a> and log in. The Strava app can't export rides.</li>
+   <li>Open the ride you want to enter.</li>
+   <li>Click the three dots (More), then <b>Export Original</b>. The file goes to your Downloads folder.</li>
+   <li>Come back here, go to <a href="#ride">Add a ride</a>, and choose that file. You don't need to unzip it.</li>
+  </ol><p class="soft">If that file doesn't work, choose <b>Export GPX</b> from the same menu instead.</p></div>
+  <div class="card"><h3>From Garmin</h3><ol>
+   <li>On a computer, go to <a href="https://connect.garmin.com" target="_blank" rel="noopener">connect.garmin.com</a> and log in.</li>
+   <li>Open Activities, then click the ride you want to enter.</li>
+   <li>Click the gear icon, then <b>Export File</b>. A zip goes to your Downloads folder.</li>
+   <li>Come back here, go to <a href="#ride">Add a ride</a>, and choose the zip. You don't need to unzip it.</li>
+  </ol></div>
+ </div>
+ <p class="soft" style="margin-top:18px">Your times won't match Strava's exactly. This site does its own timing from the GPS track, and its start and finish lines can sit in slightly different spots.</p>
+</section>
 
-<section class="band deep" id="desk" hidden><h2>Leads desk</h2><div class="two">
+<section class="band deep" id="courses"><h2>Courses</h2><div class="two" id="clist"></div></section>
+
+<section class="band" id="desk" hidden><h2>Leads desk</h2><div class="two">
  <div class="card"><h3>Race setup</h3><form id="eform">
   <label>Race<select id="eid"></select></label><label>Name<input id="en" maxlength="60" required></label>
   <div class="row"><label>First day<input type="date" id="es" required></label><label>Last day<input type="date" id="ee" required></label></div>
@@ -94,7 +113,7 @@ ul{margin:0;padding-left:20px;max-width:68ch}li{margin-bottom:6px}.awards li{mar
   <p class="msg" id="emsg" role="status"></p></form></div>
  <div class="card"><h3>Set a course line</h3><div>
   <p class="soft">Choose a ride that covers the course, then slide to its start and finish.</p>
-  <label>Ride file<input type="file" id="cfile" accept=".gpx,.tcx,.fit,.gz,.zip"></label>
+  <label>Ride file<input type="file" id="cfile"></label>
   <div id="suggest" hidden><p id="sugtext"></p><button class="btn" id="sugbtn">Set these courses</button></div>
   <div id="cutter" hidden style="display:grid;gap:12px"><svg id="cutmap" role="img" aria-label="Ride track with the chosen course highlighted"></svg>
    <label>Start<input type="range" id="ca" min="0" value="0"></label><label>Finish<input type="range" id="cb" min="0"></label><p id="cinfo" class="soft"></p>
